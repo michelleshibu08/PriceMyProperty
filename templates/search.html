@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search | PriceMyProperty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='predict.css') }}">
+</head>
+<body>
+
+<!-- Same nav bar -->
+<nav class="top-bar">
+  <div class="top-left">
+    <span class="top-text">PriceMyProperty</span>
+  </div>
+
+  <div class="top-nav">
+    <a href="{{ url_for('predict') }}" class="nav-btn">Predict</a>
+    <a href="{{ url_for('search') }}" class="nav-btn">Search</a>
+    <a href="{{ url_for('ai_chat') }}" class="nav-btn">AI chat</a>
+    <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hello">
+    <h3>Hello, {{ name }}</h3>
+  </div>
+
+  <h1 class="title">Houses on the Market</h1>
+
+  <div class="panel">
+    <div class="panel-title">Search houses</div>
+    <form method="POST" action="{{ url_for('search') }}" class="form">
+      <label class="label">Postcode</label>
+      <input class="input" type="text" name="postcode" placeholder="e.g. SW1A 1AA">
+
+      <div class="row">
+        <div class="col">
+          <label class="label">Min price (£)</label>
+          <input class="input" type="number" name="min_price" placeholder="e.g. 100000">
+        </div>
+        <div class="col">
+          <label class="label">Max price (£)</label>
+          <input class="input" type="number" name="max_price" placeholder="e.g. 500000">
+        </div>
+      </div>
+
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

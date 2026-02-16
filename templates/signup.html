@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up | PriceMyProperty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='signup.css') }}?v=3">
+</head>
+<body>
+
+<nav class="top-bar">
+  <div class="top-left">
+    <img class="top-logo" src="{{ url_for('static', filename='logo.png') }}" alt="PriceMyProperty logo">
+    <span class="top-title">PriceMyProperty</span>
+  </div>
+</nav>
+
+<div class="signup-page">
+  <!-- Left: Form -->
+  <div class="form-panel">
+    <div class="form-box">
+      <h1>Sign up</h1>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('signup') }}">
+        <input type="text" name="name" placeholder="Enter your name" required>
+        <input type="email" name="email" placeholder="Enter your email" required>
+        <input type="date" name="dob" required>
+        <input type="text" name="address" placeholder="Enter your address" required>
+        <input type="text" name="username" placeholder="Create a username" required>
+        <input type="password" name="password" placeholder="Create password (min 8 characters)" required>
+
+        <button type="submit">Sign up</button>
+      </form>
+
+      <p class="login-link">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Login here</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Right: Branding -->
+  <div class="brand-panel">
+    <img class="brand-logo" src="{{ url_for('static', filename='centre_logo.png') }}" alt="PriceMyProperty">
+    <div class="brand-name">PriceMyProperty</div>
+    <div class="brand-tagline">Find and track your dream property</div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Predict | PriceMyProperty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='predict.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+
+<!-- Top nav -->
+<nav class="top-bar">
+  <div class="top-left">
+    <span class="top-text">PriceMyProperty</span>
+  </div>
+
+  <div class="top-nav">
+    <a href="{{ url_for('predict') }}" class="nav-btn">Predict</a>
+    <a href="{{ url_for('search') }}" class="nav-btn">Search</a>
+    <a href="{{ url_for('ai_chat') }}" class="nav-btn">AI chat</a>
+    <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hello">
+    <h3>Hello, {{ name }}</h3>
+  </div>
+
+  <h1 class="title">Predict your property's price</h1>
+
+  {% if error %}
+    <div class="error-msg" style="background:#fee; color:#c00; padding:10px; margin-bottom:15px; border-radius:6px;">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  {% if not model_ready %}
+    <div class="info-msg" style="background:#eef; color:#336; padding:10px; margin-bottom:15px; border-radius:6px;">
+      Model not loaded. Run <code>python train.py</code> first to train the model.
+    </div>
+  {% endif %}
+
+  <div class="layout">
+    <form method="POST" action="{{ url_for('predict') }}" class="form-inline">
+      <div class="panel">
+        <div class="panel-title">Property Details</div>
+
+        <div class="form">
+          <label class="label">Property Type *</label>
+          <select class="input" name="property_type" required>
+            <option value="">Select property type</option>
+            <option value="D">Detached</option>
+            <option value="S">Semi-detached</option>
+            <option value="T">Terraced</option>
+            <option value="F">Flat</option>
+            <option value="O">Other</option>
+          </select>
+
+          <label class="label">New Build *</label>
+          <select class="input" name="new_build" required>
+            <option value="">Select</option>
+            <option value="Y">Yes</option>
+            <option value="N">No</option>
+          </select>
+
+          <label class="label">Tenure *</label>
+          <select class="input" name="freehold" required>
+            <option value="">Select</option>
+            <option value="F">Freehold</option>
+            <option value="L">Leasehold</option>
+          </select>
+
+          <label class="label">County *</label>
+          {% if config and config.get('counties') %}
+            <select class="input" name="county" required>
+              <option value="">Select county</option>
+              {% for c in config.get('counties', []) %}
+                <option value="{{ c }}">{{ c }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input class="input" type="text" name="county" placeholder="e.g. KENT" required>
+          {% endif %}
+
+          <label class="label">Year *</label>
+          <input class="input" type="number" name="year" placeholder="e.g. 2024" min="2015" max="2030" required>
+
+          <button class="btn" type="submit">Get Prediction</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Enter details</div>
+
+        <div class="form">
+          <label class="label">Postcode</label>
+          <input class="input" type="text" name="postcode" placeholder="Postcode">
+
+          <label class="label">Price (original purchase price)</label>
+          <input class="input" type="number" name="initial_price" placeholder="e.g. 250000">
+
+          <label class="label">Enter years for prediction</label>
+          <input class="input" type="number" name="years_for_prediction" placeholder="e.g. 5">
+
+          <label class="label">Enter property name</label>
+          <input class="input" type="text" name="property_name" placeholder="e.g. Rose Cottage">
+
+          <label class="label">Enter full address</label>
+          <input class="input" type="text" name="address" placeholder="e.g. 10 High Street, London">
+
+          <div class="row">
+            <div class="col">
+              <label class="label">Bedrooms</label>
+              <input class="input" type="number" name="bedrooms" placeholder="e.g. 3">
+            </div>
+            <div class="col">
+              <label class="label">Bathrooms</label>
+              <input class="input" type="number" name="bathrooms" placeholder="e.g. 2">
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="panel panel-wide">
+      <div class="panel-title">Results</div>
+
+      <div class="map-box" id="map-container">
+        <div id="property-map" data-postcode="{{ prediction.postcode if prediction and prediction.postcode else '' }}"></div>
+        <div class="map-placeholder" id="map-placeholder">Map preview</div>
+      </div>
+
+      <div class="prediction">
+        <div class="pred-title">Property prediction</div>
+        {% if prediction %}
+          <div class="pred-value">£ {{ "{:,}".format(prediction.price) }}</div>
+          <div style="margin-top:12px; font-size:14px; color:#555;">
+            Based on: {{ prediction.property_type }} · {{ 'New build' if prediction.new_build == 'Y' else 'Existing' }} · {{ 'Freehold' if prediction.freehold == 'F' else 'Leasehold' }} · {{ prediction.county }} · {{ prediction.year }}
+          </div>
+          {% if prediction.postcode or prediction.bedrooms or prediction.bathrooms or prediction.initial_price or prediction.property_name or prediction.address or prediction.years_for_prediction %}
+            <div style="margin-top:10px; font-size:13px; color:#666;">
+              {% if prediction.property_name %}<div>Property: {{ prediction.property_name }}</div>{% endif %}
+              {% if prediction.address %}<div>Address: {{ prediction.address }}</div>{% endif %}
+              {% if prediction.postcode %}<div>Postcode: {{ prediction.postcode }}</div>{% endif %}
+              {% if prediction.bedrooms or prediction.bathrooms %}<div>{{ prediction.bedrooms or '—' }} bed · {{ prediction.bathrooms or '—' }} bath</div>{% endif %}
+              {% if prediction.initial_price %}<div>Original purchase: £{{ "{:,}".format(prediction.initial_price | replace(',','') | int) }}</div>{% endif %}
+              {% if prediction.years_for_prediction %}<div>Years for prediction: {{ prediction.years_for_prediction }}</div>{% endif %}
+            </div>
+          {% endif %}
+          <a href="{{ url_for('download_prediction_pdf', price=prediction.price, county=prediction.county, property_type=prediction.property_type, year=prediction.year, postcode=prediction.postcode, initial_price=prediction.initial_price, bedrooms=prediction.bedrooms, bathrooms=prediction.bathrooms, property_name=prediction.property_name, address=prediction.address, years_for_prediction=prediction.years_for_prediction) }}" class="btn" style="margin-top:12px; display:inline-block;">
+            Download PDF
+          </a>
+        {% else %}
+          <div class="pred-value">£ —</div>
+          <div style="margin-top:12px; color:#888;">Enter property details and click Get Prediction.</div>
+        {% endif %}
+
+        <div class="review-title" style="margin-top:20px;">Enter review for prediction</div>
+        <div class="stars" id="star-rating" role="group" aria-label="Rate this prediction">
+          <span class="star" data-value="1" tabindex="0" aria-label="1 star">☆</span>
+          <span class="star" data-value="2" tabindex="0" aria-label="2 stars">☆</span>
+          <span class="star" data-value="3" tabindex="0" aria-label="3 stars">☆</span>
+          <span class="star" data-value="4" tabindex="0" aria-label="4 stars">☆</span>
+          <span class="star" data-value="5" tabindex="0" aria-label="5 stars">☆</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function() {
+  var mapEl = document.getElementById('property-map');
+  var container = document.getElementById('map-container');
+  if (!mapEl) return;
+
+  var postcode = (mapEl.getAttribute('data-postcode') || '').trim().toUpperCase().replace(/\s+/g, '');
+  var centerUK = [54.5, -2.5];
+  var zoom = postcode ? 14 : 6;
+
+  var map = L.map('property-map').setView(centerUK, zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  if (postcode) {
+    fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(postcode))
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.status === 200 && data.result) {
+          var lat = data.result.latitude;
+          var lon = data.result.longitude;
+          map.setView([lat, lon], 14);
+          L.marker([lat, lon]).addTo(map)
+            .bindPopup('<b>' + (data.result.admin_district || postcode) + '</b><br>' + postcode);
+        }
+      })
+      .catch(function() {});
+  }
+
+  if (container) container.classList.add('map-loaded');
+})();
+</script>
+<script>
+(function() {
+  var stars = document.querySelectorAll('.star');
+  var container = document.getElementById('star-rating');
+  if (!container) return;
+
+  var selectedRating = 0;
+
+  function setRating(value) {
+    selectedRating = value;
+    updateStars(value);
+  }
+
+  function updateStars(value) {
+    stars.forEach(function(star) {
+      var val = parseInt(star.getAttribute('data-value'), 10);
+      star.textContent = val <= value ? '★' : '☆';
+      star.classList.toggle('filled', val <= value);
+    });
+  }
+
+  stars.forEach(function(star) {
+    star.addEventListener('click', function() {
+      var val = parseInt(star.getAttribute('data-value'), 10);
+      setRating(val);
+    });
+    star.addEventListener('mouseenter', function() {
+      var val = parseInt(star.getAttribute('data-value'), 10);
+      updateStars(val);
+    });
+    star.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        var val = parseInt(star.getAttribute('data-value'), 10);
+        setRating(val);
+      }
+    });
+  });
+
+  container.addEventListener('mouseleave', function() {
+    updateStars(selectedRating);
+  });
+})();
+</script>
+</body>
+</html>

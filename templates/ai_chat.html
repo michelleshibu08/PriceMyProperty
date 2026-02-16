@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chat | PriceMyProperty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='predict.css') }}">
+</head>
+<body>
+
+
+<nav class="top-bar">
+  <div class="top-left">
+    <span class="top-text">PriceMyProperty</span>
+  </div>
+
+  <div class="top-nav">
+    <a href="{{ url_for('predict') }}" class="nav-btn">Predict</a>
+    <a href="{{ url_for('search') }}" class="nav-btn">Search</a>
+    <a href="{{ url_for('ai_chat') }}" class="nav-btn">AI chat</a>
+    <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hello">
+    <h3>Hello, {{ name }}</h3>
+  </div>
+
+  <h1 class="title">AI Chat</h1>
+
+  <div class="panel">
+    <div class="panel-title">Chat with AI</div>
+    <p>AI chat coming soon. Ask questions about property prices and predictions.</p>
+  </div>
+</div>
+
+</body>
+</html>

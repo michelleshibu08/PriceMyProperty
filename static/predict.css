@@ -1,0 +1,283 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #f3f5f9; /* light grey background like my mockup */
+  color: #222;
+}
+
+
+.top-bar {
+  height: 64px;
+  background: #16476A;     /* the same as the other top bar */
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-logo {
+  width: 32px;
+  height: 32px;
+}
+
+.top-text {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.top-nav {
+  display: flex;
+  gap: 10px;     /* spacing between buttons */
+}
+
+.nav-btn {  /* button styling */
+  text-decoration: none;
+  background: #3b82f6;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;   /* rounded corners for modern look */
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.nav-btn:hover {
+  opacity: 0.9;
+}
+
+
+.page {
+  max-width: 1300px;
+  margin: 28px auto;
+  padding: 0 16px;  /* padding so it doesn’t touch screen edges */
+}
+
+.hello h3 {     /* greeting text above the main title */
+  margin-bottom: 10px;
+  color: #2c3e50;
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.title {    /* main heading (“filter & search”) */
+  font-size: 28px;
+  font-weight: 800;
+  color: #2c3e50;
+  margin-bottom: 18px;
+}
+
+
+.layout {
+  display: flex;
+  gap: 18px;    /* spacing between each panel */
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.form-inline {
+  display: flex;
+  gap: 18px;
+  flex: 1 1 520px;  /* grow, shrink, min ~2 panels */
+  min-width: 0;
+}
+
+.panel {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  flex: 1 1 220px;
+  min-width: 220px;
+  overflow: visible;
+}
+
+.panel-wide {
+  flex: 1 1 360px;
+  min-width: 280px;
+}
+
+.panel-title {  /* keeps panels aligned at the top */
+  font-size: 16px;
+  font-weight: 800;
+  color: #2c3e50;
+  margin-bottom: 12px;
+}
+
+
+.form {
+  display: flex;
+  flex-direction: column;   /* stacks items vertically */
+  gap: 12px;
+  min-height: 0;
+}
+
+.form .row {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.label {
+  font-size: 13px;
+  color: #4b5563;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  outline: none;    /* removes default outline */
+  background: #fff;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.input:focus {  /* when user clicks input it shows focus border */
+  border-color: #3b82f6;
+}
+
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.col {
+  flex: 1;  /* each column gets equal width */
+}
+
+
+.btn {
+  margin-top: 8px;
+  width: 140px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #3b82f6;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn:hover {
+  opacity: 0.95;
+}
+
+
+.map-box {
+  width: 100%;
+  height: 220px;
+  border-radius: 12px;
+  border: 1px solid #d1d5db;
+  background: #eef2f7;
+  position: relative;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+#property-map {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  border-radius: 12px;
+  z-index: 1;
+}
+
+.map-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #6b7280;
+  font-weight: 700;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#map-container.map-loaded .map-placeholder {
+  display: none;
+}
+
+.prediction {   /* prediction panel under the map */
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #d1d5db;
+  background: #fafafa;
+}
+
+.pred-title {   /* prediction title text */
+  font-weight: 800;
+  color: #2c3e50;
+  margin-bottom: 6px;
+}
+
+.pred-value {   /* predicted value styling */
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.review-title { /* rating/review label */
+  font-size: 13px;
+  font-weight: 700;
+  color: #4b5563;
+  margin-bottom: 6px;
+}
+
+.stars {    /* stars styling */
+  display: flex;
+  gap: 4px;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.star {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+
+.star:hover {
+  transform: scale(1.15);
+}
+
+.star.filled {
+  color: #f59e0b;
+}
+
+.stars .star:not(.filled) {
+  color: #d1d5db;
+}
+
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+  .form-inline {
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+  .panel {
+    flex: 1 1 auto;
+  }
+  .panel-wide {
+    flex: 1 1 auto;
+  }
+  .btn {
+    width: 100%;    /* button stretches full width on mobile */
+  }
+}
