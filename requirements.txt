@@ -1,5 +1,6 @@
 flask
 pandas
+numpy
 scikit-learn
 joblib
 reportlab

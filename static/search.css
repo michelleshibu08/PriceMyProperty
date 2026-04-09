@@ -1,4 +1,4 @@
-/* # Basic page reset */
+/* #basic page reset */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -11,7 +11,7 @@ body {
   color: #222;
 }
 
-/* # Top navigation bar */
+/* #top navigation bar */
 .top-bar {
   height: 64px;
   background: #16476A;
@@ -124,7 +124,7 @@ body {
   border-color: #3b82f6;
 }
 
-/* # Row for min/max price */
+/* #row for min/max price */
 .row {
   display: flex;
   gap: 10px;
@@ -134,7 +134,7 @@ body {
   flex: 1;
 }
 
-/* # Button */
+/* #button */
 .btn {
   margin-top: 8px;
   width: 140px;
@@ -161,7 +161,7 @@ body {
   font-size: 13px;
 }
 
-/* # Responsive */
+/* #responsive */
 @media (max-width: 950px) {
   .row {
     flex-direction: column;

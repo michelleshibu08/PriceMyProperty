@@ -30,9 +30,97 @@
 
   <div class="panel">
     <div class="panel-title">Chat with AI</div>
-    <p>AI chat coming soon. Ask questions about property prices and predictions.</p>
+
+    <div id="chat-box" class="chat-box" style="height:320px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:8px; background:#fff;">
+      <div class="bot-message" style="margin-bottom:8px; padding:8px 12px; background:#f0f0f0; border-radius:12px; max-width:80%;">
+        Hello, I am your PriceMyProperty assistant. Ask me questions about predictions, postcodes, the map or the PDF report.
+      </div>
+    </div>
+
+    <div class="chat-input-area" style="margin-top:10px; display:flex; gap:8px;">
+      <input id="chat-input" type="text" class="input" placeholder="Type your question here..." style="flex:1;">
+      <button type="button" class="btn" onclick="sendChatMessage()">Send</button>
+    </div>
   </div>
 </div>
+
+<script>
+// This function sends the user's message to the Flask backend and then
+// displays both the user message and the AI reply in the chat box.
+function sendChatMessage() {
+  var input = document.getElementById("chat-input");
+  var chatBox = document.getElementById("chat-box");
+  var message = (input.value || "").trim();
+
+  if (!message) {
+    return; //do nothing if the user did not type anything
+  }
+
+  //show the user's message in the chat area
+  var userDiv = document.createElement("div");
+  userDiv.className = "user-message";
+  userDiv.style.marginBottom = "8px";
+  userDiv.style.padding = "8px 12px";
+  userDiv.style.background = "#d1e7ff";
+  userDiv.style.borderRadius = "12px";
+  userDiv.style.maxWidth = "80%";
+  userDiv.style.marginLeft = "auto";
+  userDiv.textContent = message;
+  chatBox.appendChild(userDiv);
+
+  input.value = "";
+
+  //send the message to the Flask route using fetch
+  fetch("{{ url_for('ai_chat_message') }}", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ message: message })
+  })
+  .then(function(response) {
+    return response.json();
+  })
+  .then(function(data) {
+    var replyText = data.reply || "Sorry, I could not create a reply.";
+
+    var botDiv = document.createElement("div");
+    botDiv.className = "bot-message";
+    botDiv.style.marginBottom = "8px";
+    botDiv.style.padding = "8px 12px";
+    botDiv.style.background = "#f0f0f0";
+    botDiv.style.borderRadius = "12px";
+    botDiv.style.maxWidth = "80%";
+    botDiv.textContent = replyText;
+    chatBox.appendChild(botDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+  })
+  .catch(function() {
+    var errorDiv = document.createElement("div");
+    errorDiv.className = "bot-message";
+    errorDiv.style.marginBottom = "8px";
+    errorDiv.style.padding = "8px 12px";
+    errorDiv.style.background = "#ffe0e0";
+    errorDiv.style.borderRadius = "12px";
+    errorDiv.style.maxWidth = "80%";
+    errorDiv.textContent = "Sorry, something went wrong when talking to the server.";
+    chatBox.appendChild(errorDiv);
+  });
+}
+
+// allow the user to press Enter to send a message (this feels more natural)
+document.addEventListener("DOMContentLoaded", function() {
+  var input = document.getElementById("chat-input");
+  if (!input) return;
+  input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendChatMessage();
+    }
+  });
+});
+</script>
 
 </body>
 </html>

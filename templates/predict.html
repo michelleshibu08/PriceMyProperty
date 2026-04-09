@@ -50,25 +50,25 @@
           <label class="label">Property Type *</label>
           <select class="input" name="property_type" required>
             <option value="">Select property type</option>
-            <option value="D">Detached</option>
-            <option value="S">Semi-detached</option>
-            <option value="T">Terraced</option>
-            <option value="F">Flat</option>
-            <option value="O">Other</option>
+            <option value="D" {% if form and form.get('property_type') == 'D' %}selected{% endif %}>Detached</option>
+            <option value="S" {% if form and form.get('property_type') == 'S' %}selected{% endif %}>Semi-detached</option>
+            <option value="T" {% if form and form.get('property_type') == 'T' %}selected{% endif %}>Terraced</option>
+            <option value="F" {% if form and form.get('property_type') == 'F' %}selected{% endif %}>Flat</option>
+            <option value="O" {% if form and form.get('property_type') == 'O' %}selected{% endif %}>Other</option>
           </select>
 
           <label class="label">New Build *</label>
           <select class="input" name="new_build" required>
             <option value="">Select</option>
-            <option value="Y">Yes</option>
-            <option value="N">No</option>
+            <option value="Y" {% if form and form.get('new_build') == 'Y' %}selected{% endif %}>Yes</option>
+            <option value="N" {% if form and form.get('new_build') == 'N' %}selected{% endif %}>No</option>
           </select>
 
           <label class="label">Tenure *</label>
           <select class="input" name="freehold" required>
             <option value="">Select</option>
-            <option value="F">Freehold</option>
-            <option value="L">Leasehold</option>
+            <option value="F" {% if form and form.get('freehold') == 'F' %}selected{% endif %}>Freehold</option>
+            <option value="L" {% if form and form.get('freehold') == 'L' %}selected{% endif %}>Leasehold</option>
           </select>
 
           <label class="label">County *</label>
@@ -76,15 +76,15 @@
             <select class="input" name="county" required>
               <option value="">Select county</option>
               {% for c in config.get('counties', []) %}
-                <option value="{{ c }}">{{ c }}</option>
+                <option value="{{ c }}" {% if form and form.get('county') == c %}selected{% endif %}>{{ c }}</option>
               {% endfor %}
             </select>
           {% else %}
-            <input class="input" type="text" name="county" placeholder="e.g. KENT" required>
+            <input class="input" type="text" name="county" placeholder="e.g. KENT" required value="{{ form.get('county', '') if form else '' }}">
           {% endif %}
 
           <label class="label">Year *</label>
-          <input class="input" type="number" name="year" placeholder="e.g. 2024" min="2015" max="2030" required>
+          <input class="input" type="number" name="year" placeholder="e.g. 2024" min="2015" max="2030" required value="{{ form.get('year', '') if form else '' }}">
 
           <button class="btn" type="submit">Get Prediction</button>
         </div>
@@ -95,28 +95,28 @@
 
         <div class="form">
           <label class="label">Postcode</label>
-          <input class="input" type="text" name="postcode" placeholder="Postcode">
+          <input class="input" type="text" name="postcode" placeholder="Postcode" value="{{ form.get('postcode', '') if form else '' }}">
 
           <label class="label">Price (original purchase price)</label>
-          <input class="input" type="number" name="initial_price" placeholder="e.g. 250000">
+          <input class="input" type="number" name="initial_price" placeholder="e.g. 250000" value="{{ form.get('initial_price', '') if form else '' }}">
 
           <label class="label">Enter years for prediction</label>
-          <input class="input" type="number" name="years_for_prediction" placeholder="e.g. 5">
+          <input class="input" type="number" name="years_for_prediction" placeholder="e.g. 5" value="{{ form.get('years_for_prediction', '') if form else '' }}">
 
           <label class="label">Enter property name</label>
-          <input class="input" type="text" name="property_name" placeholder="e.g. Rose Cottage">
+          <input class="input" type="text" name="property_name" placeholder="e.g. The Pines" value="{{ form.get('property_name', '') if form else '' }}">
 
           <label class="label">Enter full address</label>
-          <input class="input" type="text" name="address" placeholder="e.g. 10 High Street, London">
+          <input class="input" type="text" name="address" placeholder="e.g. 10 High Street, London" value="{{ form.get('address', '') if form else '' }}">
 
           <div class="row">
             <div class="col">
               <label class="label">Bedrooms</label>
-              <input class="input" type="number" name="bedrooms" placeholder="e.g. 3">
+              <input class="input" type="number" name="bedrooms" placeholder="e.g. 3" value="{{ form.get('bedrooms', '') if form else '' }}">
             </div>
             <div class="col">
               <label class="label">Bathrooms</label>
-              <input class="input" type="number" name="bathrooms" placeholder="e.g. 2">
+              <input class="input" type="number" name="bathrooms" placeholder="e.g. 2" value="{{ form.get('bathrooms', '') if form else '' }}">
             </div>
           </div>
         </div>
